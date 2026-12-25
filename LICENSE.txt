@@ -1,0 +1,11 @@
+WHAT IF SHORTS, LICENCE
+
+Copyright (c) 2026 Tim Built It
+
+You may use the kit for free, change every file, and make and publish videos with it, including videos you earn money with.
+
+You may not sell the source files, changed or not, or sell a template, a kit or a tool that is built from them.
+
+The kit is provided as it is, without a warranty of any kind.
+
+The third party software that it uses has its own licences. See THIRD-PARTY.txt.

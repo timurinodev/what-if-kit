@@ -1,0 +1,48 @@
+<style>
+  body { display: grid; grid-template-rows: 1fr auto; height: 100vh; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+  #stage { min-height: 0; display: grid; place-items: center; }
+  #stage canvas { max-width: 100%; max-height: calc(100vh - 64px); }
+  #bar { display: flex; gap: 14px; align-items: center; padding: 14px 20px; background: #1b1b1b; }
+  #bar button { font: inherit; color: #111; background: #ffd23f; border: 0; border-radius: 6px; padding: 7px 16px; min-width: 74px; cursor: pointer; }
+  #bar input { flex: 1; accent-color: #ffd23f; }
+  #clock { font-variant-numeric: tabular-nums; min-width: 96px; text-align: right; }
+</style>
+<div id="stage">Building the scene…</div>
+<div id="bar"><button id="play">Play</button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Time" /><span id="clock"></span></div>
+<script>
+  // The player draws a rough picture while it plays and a clean one when it stops
+  if (!new URLSearchParams(location.search).get('w')) history.replaceState(null, '', '?w=540');
+  addEventListener('film-ready', () => {
+    const bar = document.getElementById('time'), button = document.getElementById('play'), clock = document.getElementById('clock');
+    let t = Number(location.hash.slice(1)) || 0, playing = false, last = 0, clean = 0;
+    bar.max = film.length;
+    const show = (samples) => {
+      film.draw(t, samples);
+      bar.value = t;
+      clock.textContent = t.toFixed(2) + ' / ' + film.length.toFixed(1);
+    };
+    const settle = () => { clearTimeout(clean); clean = setTimeout(() => { show(24); history.replaceState(null, '', '#' + t.toFixed(2)); }, 180); };
+    const step = (now) => {
+      if (!playing) return;
+      t += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (t >= film.length) t = 0;
+      show(2);
+      requestAnimationFrame(step);
+    };
+    const toggle = () => {
+      playing = !playing;
+      button.textContent = playing ? 'Pause' : 'Play';
+      if (playing) { clearTimeout(clean); last = performance.now(); requestAnimationFrame(step); } else settle();
+    };
+    button.onclick = toggle;
+    bar.oninput = () => { t = Number(bar.value); show(2); if (!playing) settle(); };
+    addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); toggle(); }
+      const move = { ArrowLeft: -1, ArrowRight: 1 }[e.code];
+      if (move) { e.preventDefault(); t = Math.max(0, Math.min(film.length, t + move * (e.shiftKey ? 1 : 1 / 60))); show(2); if (!playing) settle(); }
+    });
+    document.getElementById('stage').replaceChildren(film.draw(t, 24));
+    show(24);
+  });
+</script>
